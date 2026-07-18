@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!-- Responsive viewport meta tag - zaroori hai mobile responsiveness ke liye -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BazaarHub - Online Shopping</title>
+
+<!-- Google Fonts: Poppins for headings (bold/friendly), Inter for body text -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  /* =========================================================
+     1. ROOT VARIABLES / DESIGN TOKENS
+     Sab colors, fonts, spacing ek jagah define kar diye hain
+     taaki future me theme change karna easy ho.
+     ========================================================= */
+  :root{
+    --indigo-dark:   #1B1F5C;   /* header/footer background */
+    --indigo:        #22276B;
+    --indigo-light:  #3B4199;
+    --marigold:       #FFB100;  /* primary CTA / accent color */
+    --marigold-dark:  #E39900;
+    --coral:          #FF6B57;  /* sale ribbon / discount badge */
+    --green:          #1E8E5A;  /* price / in-stock color */
+    --bg:             #f1faf2;  /* page background - warm off white */
+    --card-bg:        #FFFFFF;
+    --text-dark:      #23262B;
+    --text-muted:     #6B6F76;
+    --border:         #E8E3D8;
+    --radius:         10px;
+    --shadow:         0 2px 10px rgba(27,31,92,0.08);
+    --shadow-hover:   0 8px 22px rgba(27,31,92,0.16);
+    --max-width:      1240px;
+  }
+
+  /* =========================================================
+     2. RESET / BASE STYLES
+     ========================================================= */
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html{ scroll-behavior: smooth; }
+
+  body{
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    line-height: 1.5;
+  }
+
+  img{ max-width:100%; display:block; }
+
+  a{ text-decoration:none; color:inherit; }
+
+  ul{ list-style:none; }
+
+  button{ cursor:pointer; border:none; font-family:inherit; }
+
+  /* Respect users who prefer reduced motion (accessibility) */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  }
+
+  /* Reusable content wrapper - centers content and caps max width */
+  .wrapper{
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  h1,h2,h3,h4{ font-family:'Poppins', sans-serif; }
+
+  /* Visible focus outline for keyboard navigation (accessibility) */
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline: 3px solid var(--marigold);
+    outline-offset: 2px;
+  }
+
+  /* =========================================================
+     3. TOP UTILITY BAR (small strip above main header)
+     ========================================================= */
+  .topbar{
+    background: var(--indigo-dark);
+    color: #cfd2f2;
+    font-size: 12.5px;
+  }
+  .topbar .wrapper{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding: 6px 20px;
+  }
+  .topbar-links{ display:flex; gap:18px; }
+  .topbar-links a:hover{ color: var(--marigold); }
+
+  /* Hide topbar on very small screens to save vertical space */
+  @media (max-width: 560px){
+    .topbar{ display:none; }
+  }
+
+  /* =========================================================
+     4. MAIN HEADER - logo + search bar + account/cart icons
+     Flipkart/Amazon style: sticky header rehta hai scroll pe
+     ========================================================= */
+  header.main-header{
+    background: var(--indigo);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  .header-inner{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    padding: 14px 20px;
+    flex-wrap: wrap;
+  }
+
+  /* Logo styling */
+  .logo{
+    font-family:'Poppins', sans-serif;
+    font-weight:800;
+    font-size: 24px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+  }
+  .logo span{ color: var(--marigold); }
+
+  /* Search bar - flex-grow so it takes remaining space */
+  .search-form{
+    flex: 1 1 300px;
+    display:flex;
+    min-width: 200px;
+  }
+  .search-form input{
+    flex:1;
+    border:none;
+    padding: 11px 16px;
+    border-radius: var(--radius) 0 0 var(--radius);
+    font-size:14px;
+  }
+  .search-form button{
+    background: var(--marigold);
+    padding: 0 18px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-weight:600;
+    font-size:16px;
+    transition: background 0.2s;
+  }
+  .search-form button:hover{ background: var(--marigold-dark); }
+
+  /* Right side icons: account / orders / cart */
+  .header-actions{
+    display:flex;
+    align-items:center;
+    gap: 22px;
+    color:#fff;
+    font-size:13.5px;
+    white-space:nowrap;
+  }
+  .header-actions .action-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    cursor:pointer;
+    transition: color 0.2s;
+  }
+  .header-actions .action-item:hover{ color: var(--marigold); }
+  .action-icon{ font-size:19px; }
+
+  .cart-count{
+    background: var(--coral);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    border-radius:50%;
+    padding:1px 5px;
+    position:relative;
+    top:-8px;
+    left:10px;
+  }
+
+  /* Hamburger button - only visible on mobile to toggle category menu */
+  .hamburger-btn{
+    display:none;
+    background:none;
+    color:#fff;
+    font-size:22px;
+  }
+
+  /* =========================================================
+     5. CATEGORY NAVIGATION STRIP
+     Amazon/Flipkart me header ke neeche category links hote hain
+     ========================================================= */
+  nav.category-nav{
+    background: var(--indigo-light);
+  }
+  .category-list{
+    display:flex;
+    gap: 26px;
+    padding: 10px 20px;
+    overflow-x:auto;         /* mobile pe horizontal scroll ho jaye */
+    scrollbar-width:none;
+  }
+  .category-list::-webkit-scrollbar{ display:none; }
+  .category-list li a{
+    color:#e9ebff;
+    font-size:13.5px;
+    font-weight:500;
+    white-space:nowrap;
+    transition: color 0.2s;
+  }
+  .category-list li a:hover{ color: var(--marigold); }
+
+  /* On mobile, category strip collapses into a dropdown-style menu */
+  @media (max-width: 700px){
+    .hamburger-btn{ display:block; }
+    nav.category-nav{
+      display:none;               /* JS toggles a class to show it */
+    }
+    nav.category-nav.open{ display:block; }
+    .category-list{
+      flex-direction:column;
+      gap: 4px;
+    }
+  }
+
+  /* =========================================================
+     6. HERO BANNER SECTION
+     Bada promotional banner + do chhote promo cards (grid layout)
+     ========================================================= */
+  .hero-section{
+    padding: 22px 20px;
+  }
+  .hero-grid{
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display:grid;
+    grid-template-columns: 2fr 1fr;   /* big banner : side stack */
+    gap: 16px;
+  }
+  .hero-main{
+    background: linear-gradient(120deg, var(--indigo) 0%, var(--indigo-light) 100%);
+    border-radius: var(--radius);
+    color:#fff;
+    padding: 40px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap: 14px;
+    min-height: 260px;
+    position:relative;
+    overflow:hidden;
+  }
+  /* Decorative marigold blob behind hero text - purely visual */
+  .hero-main::after{
+    content:"";
+    position:absolute;
+    right:-60px; bottom:-60px;
+    width:220px; height:220px;
+    background: var(--marigold);
+    opacity:0.18;
+    border-radius:50%;
+  }
+  .hero-eyebrow{
+    color: var(--marigold);
+    font-weight:600;
+    font-size:13px;
+    letter-spacing: 1px;
+    text-transform:uppercase;
+  }
+  .hero-main h1{
+    font-size: 34px;
+    max-width: 460px;
+    line-height:1.2;
+  }
+  .hero-main p{ color:#d6d9f5; max-width:420px; font-size:14.5px; }
+  .btn-cta{
+    background: var(--marigold);
+    color: var(--indigo-dark);
+    font-weight:700;
+    padding: 11px 26px;
+    border-radius: 30px;
+    width: max-content;
+    font-size:14px;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .btn-cta:hover{ background:#fff; transform: translateY(-2px); }
+
+  .hero-side{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .promo-card{
+    flex:1;
+    border-radius: var(--radius);
+    padding: 22px;
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:6px;
+  }
+  .promo-card.green{ background:#1E8E5A; }
+  .promo-card.coral{ background: var(--coral); }
+  .promo-card h3{ font-size:18px; }
+  .promo-card p{ font-size:12.5px; opacity:0.9; }
+
+  @media (max-width: 800px){
+    .hero-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* =========================================================
+     7. DEAL TIMER STRIP (like Amazon "Lightning Deals")
+     ========================================================= */
+  .deal-strip{
+    background: var(--coral);
+    color:#fff;
+  }
+  .deal-strip .wrapper{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 10px 20px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .deal-strip strong{ font-family:'Poppins'; }
+  .deal-timer{ display:flex; gap:8px; font-weight:700; }
+  .deal-timer span{
+    background: rgba(255,255,255,0.2);
+    padding: 3px 8px;
+    border-radius:5px;
+    font-size:13px;
+  }
+
+  /* =========================================================
+     8. SECTION HEADING (reused above product grids)
+     ========================================================= */
+  .section{
+    padding: 34px 20px;
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    max-width: var(--max-width);
+    margin: 0 auto 18px;
+  }
+  .section-head h2{ font-size:22px; }
+  .section-head a{ color: var(--indigo); font-weight:600; font-size:13.5px; }
+  .section-head a:hover{ text-decoration:underline; }
+
+  /* =========================================================
+     9. PRODUCT GRID + PRODUCT CARD
+     Yahi Flipkart/Amazon jaisa main product listing hai.
+     CSS Grid use kiya hai — auto-fill se responsive columns.
+     ========================================================= */
+  .product-grid{
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 18px;
+  }
+
+  .product-card{
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    position:relative;
+    overflow:hidden;
+    transition: box-shadow 0.25s, transform 0.25s;
+  }
+  .product-card:hover{
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+  }
+
+  /* Signature element: diagonal "SALE" ribbon on top-left corner */
+  .ribbon{
+    position:absolute;
+    top:12px; left:-32px;
+    background: var(--coral);
+    color:#fff;
+    font-size:10.5px;
+    font-weight:700;
+    padding: 3px 34px;
+    transform: rotate(-45deg);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  .product-img{
+    height:150px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background: #F4F1E9;
+    border-radius: 6px;
+    font-size: 42px;         /* used to show an emoji placeholder icon */
+    margin-bottom:10px;
+  }
+
+  .product-title{
+    font-size:13.5px;
+    font-weight:500;
+    margin-bottom:4px;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+    min-height: 36px;
+  }
+
+  .rating{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    background:#E8F5EC;
+    color: var(--green);
+    font-size:11.5px;
+    font-weight:700;
+    padding:2px 6px;
+    border-radius:4px;
+    margin-bottom:6px;
+  }
+
+  .price-row{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin-bottom:2px;
+  }
+  .price-now{ font-size:16px; font-weight:700; color:var(--text-dark); }
+  .price-old{ font-size:12.5px; color:var(--text-muted); text-decoration:line-through; }
+  .price-off{ font-size:12px; color:var(--green); font-weight:600; }
+
+  .free-delivery{ font-size:11px; color:var(--text-muted); margin-top:4px; }
+
+  /* =========================================================
+     10. NEWSLETTER / OFFERS BAND
+     ========================================================= */
+  .newsletter{
+    background: var(--indigo);
+    color:#fff;
+    padding: 34px 20px;
+    text-align:center;
+  }
+  .newsletter h3{ font-size:20px; margin-bottom:8px; }
+  .newsletter p{ color:#c9cdf0; font-size:13.5px; margin-bottom:18px; }
+  .newsletter-form{
+    display:flex;
+    max-width:420px;
+    margin: 0 auto;
+  }
+  .newsletter-form input{
+    flex:1;
+    padding:11px 14px;
+    border:none;
+    border-radius: 30px 0 0 30px;
+    font-size:13.5px;
+  }
+  .newsletter-form button{
+    background: var(--marigold);
+    color: var(--indigo-dark);
+    font-weight:700;
+    padding: 0 22px;
+    border-radius: 0 30px 30px 0;
+    font-size:13.5px;
+  }
+
+  /* =========================================================
+     11. FOOTER
+     ========================================================= */
+  footer{
+    background: var(--indigo-dark);
+    color:#b9bde3;
+    font-size:13px;
+  }
+  .footer-grid{
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    padding: 40px 20px;
+  }
+  .footer-grid h4{
+    color:#fff;
+    font-size:14px;
+    margin-bottom:14px;
+  }
+  .footer-grid li{ margin-bottom:8px; }
+  .footer-grid a:hover{ color: var(--marigold); }
+
+  .footer-bottom{
+    border-top: 1px solid rgba(255,255,255,0.1);
+    text-align:center;
+    padding: 16px 20px;
+    font-size:12px;
+  }
+
+  @media (max-width: 700px){
+    .footer-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* =========================================================
+     12. RESPONSIVE TWEAKS FOR SMALL SCREENS
+     ========================================================= */
+  @media (max-width: 600px){
+    .hero-main{ padding: 26px; }
+    .hero-main h1{ font-size:24px; }
+    .header-actions .label{ display:none; } /* icon-only on mobile */
+    .product-grid{ grid-template-columns: repeat(auto-fill, minmax(140px,1fr)); }
+  }
+</style>
+</head>
+<body>
+
+  <!-- =====================================================
+       TOP UTILITY BAR
+       ===================================================== -->
+  <div class="topbar">
+    <div class="wrapper">
+      <span>Free delivery on orders above ₹499</span>
+      <div class="topbar-links">
+        <a href="#">Track Order</a>
+        <a href="#">Help Center</a>
+        <a href="#">Sell on BazaarHub</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       MAIN HEADER: logo, search, account/cart icons
+       ===================================================== -->
+  <header class="main-header">
+    <div class="header-inner">
+
+      <!-- Hamburger toggles category menu on mobile -->
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle categories">☰</button>
+
+      <a href="#" class="logo">Bazaar<span>Hub</span></a>
+
+      <!-- Search form - functional search would connect to backend -->
+      <form class="search-form" onsubmit="return false;">
+        <input type="text" placeholder="Search for products, brands and more">
+        <button type="submit" aria-label="Search">🔍</button>
+      </form>
+
+      <div class="header-actions">
+        <div class="action-item">
+          <span class="action-icon">👤</span>
+          <span class="label">Account</span>
+        </div>
+        <div class="action-item">
+          <span class="action-icon">📦</span>
+          <span class="label">Orders</span>
+        </div>
+        <div class="action-item">
+          <span class="action-icon">🛒</span>
+          <span class="label">Cart<span class="cart-count">3</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       CATEGORY NAVIGATION
+       ===================================================== -->
+  <nav class="category-nav" id="categoryNav">
+    <ul class="category-list wrapper">
+      <li><a href="#">Electronics</a></li>
+      <li><a href="#">Mobiles</a></li>
+      <li><a href="#">Fashion</a></li>
+      <li><a href="#">Home &amp; Kitchen</a></li>
+      <li><a href="#">Appliances</a></li>
+      <li><a href="#">Beauty</a></li>
+      <li><a href="#">Books</a></li>
+      <li><a href="#">Toys</a></li>
+      <li><a href="#">Grocery</a></li>
+    </ul>
+  </nav>
+
+  <!-- =====================================================
+       HERO BANNER SECTION
+       ===================================================== -->
+  <section class="hero-section">
+    <div class="hero-grid">
+
+      <!-- Main big banner -->
+      <div class="hero-main">
+        <span class="hero-eyebrow">Big Savings Days</span>
+        <h1>Up to 70% off on Electronics &amp; Fashion</h1>
+        <p>Grab the best deals before the clock runs out. New offers added every hour.</p>
+        <a href="#products" class="btn-cta">Shop Now</a>
+      </div>
+
+      <!-- Side promo cards -->
+      <div class="hero-side">
+        <div class="promo-card green">
+          <h3>Fresh Grocery</h3>
+          <p>Minimum 20% off, delivered in 90 minutes</p>
+        </div>
+        <div class="promo-card coral">
+          <h3>Fashion Fiesta</h3>
+          <p>Buy 2 Get 1 Free on top brands</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================
+       DEAL TIMER STRIP
+       ===================================================== -->
+  <div class="deal-strip">
+    <div class="wrapper">
+      <strong>⚡ Lightning Deals — Ending Soon</strong>
+      <!-- Static timer values - edit these numbers directly to change the countdown display -->
+      <div class="deal-timer">
+        <span>05</span><span>42</span><span>18</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       PRODUCT GRID SECTION
+       ===================================================== -->
+  <section class="section" id="products">
+    <div class="section-head">
+      <h2>Trending Deals</h2>
+      <a href="#">View All →</a>
+    </div>
+
+    <!-- Product cards are written directly here as static HTML.
+         Each card follows the same structure:
+         ribbon (optional) -> image/icon -> title -> rating -> price -> delivery note
+         To add a new product, just copy one .product-card block and edit the values. -->
+    <div class="product-grid">
+
+      <!-- Product 1 -->
+      <div class="product-card">
+        <div class="ribbon">SALE</div>
+        <div class="product-img">🎧</div>
+        <div class="product-title">Wireless Bluetooth Headphones - Over Ear</div>
+        <span class="rating">★ 4.3</span>
+        <div class="price-row">
+          <span class="price-now">₹1,299</span>
+          <span class="price-old">₹2,999</span>
+          <span class="price-off">57% off</span>
+        </div>
+        <div class="free-delivery">Free delivery</div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card">
+        <div class="ribbon">SALE</div>
+        <div class="product-img">⌚</div>
+        <div class="product-title">Smartwatch with Heart Rate Monitor</div>
+        <span class="rating">★ 4.1</span>
+        <div class="price-row">
+          <span class="price-now">₹1,799</span>
+          <span class="price-old">₹3,499</span>
+          <span class="price-off">49% off</span>
+        </div>
+        <div class="free-delivery">Free delivery</div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card">
+        <div class="product-img">👟</div>
+        <div class="product-title">Men's Running Sports Shoes</div>
+        <span class="rating">★ 4.4</span>
+        <div class="price-row">
+          <span class="price-now">₹999</span>
+          <span class="price-old">₹1,999
